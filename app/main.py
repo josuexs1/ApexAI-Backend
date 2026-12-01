@@ -84,7 +84,9 @@ async def chat_endpoint(request: Request, chat_request: ChatRequest):
         )
         return result
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    import traceback
+    traceback.print_exc()
+    raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/tts")
 async def generate_voice(text: str):
