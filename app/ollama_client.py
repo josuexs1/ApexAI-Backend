@@ -38,7 +38,8 @@ class OllamaCloudClient:
         if json_mode:
             payload["format"] = "json"
 
-        response = await self.client.post("/api/chat", json=payload)
+        # Usamos la URL completa para evitar problemas con barras
+        response = await self.client.post("https://ollama.com/api/chat", json=payload)
         response.raise_for_status()
         return response.json()
 
@@ -50,9 +51,15 @@ class OllamaCloudClient:
     )
     async def web_search(self, query: str, max_results: int = 5):
         payload = {"query": query, "max_results": max_results}
-        response = await self.client.post("/api/web_search", json=payload)
-        response.raise_for_status()
-        return response.json()
+        try:
+            response = await self.client.post("https://ollama.com/api/web_search", json=payload)
+            response.raise_for_status()
+            return response.json()
+        except httpx.HTTPStatusError as e:
+            # Si Ollama no tiene este endpoint (404), devolvemos vacio para que no rompa
+            if e.response.status_code == 404:
+                return {"results": []}
+            raise e
 
 
 ollama_client = OllamaCloudClient()
